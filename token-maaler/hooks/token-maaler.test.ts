@@ -177,6 +177,7 @@ test('i en ny samtale står bjælkerne, når grænserne er målt, uden stykke fo
   await $.session.measure({ context: { window: 1_000_000 }, rateLimits: [{ kind: 'five_hour', percentUsed: 23, resetsAt: '2099-01-01T15:40:00.000Z' }], changed: ['rateLimits'] } as never)
   const baand = await mount()
   expect((await baand.find({ type: 'Svg' }))?.props.alt).toBe('5 t 23 %')
+  expect((await baand.find({ type: 'Svg' }))?.props.source).toContain('>23 %</text>')
   expect(await baand.find({ type: 'Button' })).toBeUndefined()
   await baand.unmount()
 })

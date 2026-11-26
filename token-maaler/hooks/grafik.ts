@@ -71,11 +71,13 @@ const titelBredde = (navn: string) => Math.ceil(navn.length * 7.4 + 8)
 const MELLEM = 24
 const KANT = 20
 const BJAELKE_BREDDE = 110
-const H = 8
+// Høj nok til procenten inde i bjælken.
+const H = 14
 
 // Hele båndet som én tegning, `bredde` pixel bred med 20 pixel luft i siderne: Kontekst til venstre, de
-// andre grænser til højre, hver en titel og en bjælke. Den sidste opgave er et mørkere stykke yderst på
-// den udfyldte del med en streg, hvor opgaven begyndte. Stykket klippes til bjælkens runde ende.
+// andre grænser til højre, hver en titel og en bjælke med procenten midt på. Den sidste opgave er et
+// mørkere stykke yderst på den udfyldte del med en streg, hvor opgaven begyndte. Stykket klippes til
+// bjælkens runde ende.
 export const baandSvg = (bjaelker: readonly Bjaelke[], bredde: number): Tegning => {
   const venstre = bjaelker.filter(b => b.navn === 'Kontekst')
   const hoejre = bjaelker.filter(b => b.navn !== 'Kontekst')
@@ -88,10 +90,10 @@ export const baandSvg = (bjaelker: readonly Bjaelke[], bredde: number): Tegning 
     const tx = x
     const bx = x + titelBredde(b.navn)
     x = bx + BJAELKE_BREDDE + MELLEM
-    const w = Math.max(b.p > 0 ? 4 : 0, (Math.min(100, b.p) / 100) * BJAELKE_BREDDE)
+    const w = Math.max(b.p > 0 ? H : 0, (Math.min(100, b.p) / 100) * BJAELKE_BREDDE)
     const m = b.sidste > 0 && w > 0 ? Math.min(w, Math.max(3, (Math.min(100, b.sidste) / 100) * BJAELKE_BREDDE)) : 0
     const id = `m${i}`
-    const r = (xx: number, ww: number, fill: string, extra = '') => `<rect x="${xx.toFixed(1)}" y="3.5" width="${ww.toFixed(1)}" height="${H}" ${extra}fill="${fill}"/>`
+    const r = (xx: number, ww: number, fill: string, extra = '') => `<rect x="${xx.toFixed(1)}" y="0.5" width="${ww.toFixed(1)}" height="${H}" ${extra}fill="${fill}"/>`
     return [
       `<text x="${tx.toFixed(1)}" y="11.5" fill="${TEKST}" font-size="13" font-weight="500" ${SKRIFT}>${xml(b.navn)}</text>`,
       r(bx, BJAELKE_BREDDE, 'rgba(110,110,110,0.55)', `rx="${H / 2}" `),
@@ -99,6 +101,8 @@ export const baandSvg = (bjaelker: readonly Bjaelke[], bredde: number): Tegning 
       m > 0
         ? `<clipPath id="${id}">${r(bx, w, '#000', `rx="${H / 2}" `)}</clipPath><g clip-path="url(#${id})">${r(bx + w - m, m, '#000000" fill-opacity="0.25')}${r(bx + w - m - 0.5, 1, '#000000" fill-opacity="0.55')}</g>`
         : '',
+      // Hvid med mørk kant, så tallet kan læses på både farven, sporet og lys eller mørk baggrund.
+      `<text x="${(bx + BJAELKE_BREDDE / 2).toFixed(1)}" y="11.5" text-anchor="middle" fill="#fff" stroke="rgba(0,0,0,0.45)" stroke-width="2" paint-order="stroke" font-size="11" font-weight="600" ${SKRIFT}>${xml(pct(b.p))}</text>`,
     ].join('')
   })
   return svg(Math.ceil(total), 15, dele.join(''))
